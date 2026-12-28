@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102D50">
+
+    <title>Invoice Review | InvoiceGuard AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body class="ig-review-page">
+
+<header class="ig-review-header">
+
+    <a href="{{ url_for('home') }}" class="ig-review-brand">
+        <span class="ig-brand-icon">IG</span>
+        <span>InvoiceGuard <strong>AI</strong></span>
+    </a>
+
+    <a href="{{ url_for('home') }}" class="ig-back-link">
+        ← Back to Home
+    </a>
+
+</header>
+
+
+<main class="ig-review-container">
+
+    <section class="ig-review-heading">
+
+        <div>
+            <span class="ig-eyebrow">INVOICE WORKSPACE</span>
+
+            <h1>Review Invoice</h1>
+
+            <p>
+                Check extracted information and correct any details before saving.
+            </p>
+        </div>
+
+        <div class="ig-invoice-id">
+            Invoice ID: #{{ invoice.id }}
+        </div>
+
+    </section>
+
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="ig-flash-container">
+
+                {% for message in messages %}
+                    <div class="ig-flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="ig-status-card">
+
+        <div>
+            <span class="ig-section-label">CURRENT STATUS</span>
+
+            <h2>{{ invoice.status or 'REVIEW REQUIRED' }}</h2>
+
+            <p>
+                Review the extracted information before making a final decision.
+            </p>
+        </div>
+
+        <span class="ig-status-indicator">
+            Human Review
+        </span>
+
+    </section>
+
+
+    {% if invoice.validation_errors %}
+
+        <section class="ig-warning-card">
+
+            <h3>Validation Warnings</h3>
+
+            <p>Please check the following items:</p>
+
+            <ul>
+                {% for error in invoice.validation_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+
+        </section>
+
+    {% endif %}
+
+
+    <form method="POST" class="ig-review-form">
+
+        <!-- SUPPLIER INFORMATION -->
+
+        <section class="ig-panel">
+
+            <div class="ig-panel-heading">
+                <div>
+                    <span class="ig-section-label">
+                        01 — SUPPLIER INFORMATION
+                    </span>
+
+                    <h2>Invoice Details</h2>
+                </div>
+            </div>
+
+
+            <div class="ig-form-grid">
+
+                <div class="ig-field">
+                    <label for="vendor">Vendor Name</label>
+
+                    <input
+                        id="vendor"
+                        name="vendor"
+                        value="{{ invoice.vendor or '' }}"
+                        placeholder="Enter vendor name"
+                    >
+                </div>
+
+
+                <div class="ig-field">
+                    <label for="invoice_number">Invoice Number</label>
+
+                    <input
+                        id="invoice_number"
+                        name="invoice_number"
+                        value="{{ invoice.invoice_number or '' }}"
+                        placeholder="Enter invoice number"
+                    >
+                </div>
+
+
+                <div class="ig-field">
+                    <label for="invoice_date">Invoice Date</label>
+
+                    <input
+                        id="invoice_date"
+                        name="invoice_date"
+                        value="{{ invoice.invoice_date or '' }}"
+                        placeholder="DD-MM-YYYY"
+                    >
+                </div>
+
+
+                <div class="ig-field">
+                    <label for="due_date">Due Date</label>
+
+                    <input
+                        id="due_date"
+                        name="due_date"
+                        value="{{ invoice.due_date or '' }}"
+                        placeholder="DD-MM-YYYY"
+                    >
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CUSTOMER INFORMATION -->
+
+        <section class="ig-panel">
+
+            <div class="ig-panel-heading">
+                <div>
+                    <span class="ig-section-label">
+                        02 — CUSTOMER INFORMATION
+                    </span>
+
+                    <h2>Bill To Details</h2>
+                </div>
+            </div>
+
+
+            <div class="ig-form-grid">
+
+                <div class="ig-field">
+
+                    <label for="bill_to_name">Customer Name</label>
+
+                    <input
+                        id="bill_to_name"
+                        name="bill_to_name"
+                        value="{{ invoice.bill_to_name or '' }}"
+                        placeholder="Enter customer name"
+                    >
+
+                </div>
+
+
+                <div class="ig-field ig-address-field">
+
+                    <label for="bill_to_address">Billing Address</label>
+
+                    <textarea
+                        id="bill_to_address"
+                        name="bill_to_address"
+                        rows="3"
+                        placeholder="Enter customer billing address"
+                    >{{ invoice.bill_to_address or '' }}</textarea>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FINANCIAL SUMMARY -->
+
+        <section class="ig-panel">
+
+            <div class="ig-panel-heading">
+                <div>
+                    <span class="ig-section-label">
+                        03 — PAYMENT INFORMATION
+                    </span>
+
+                    <h2>Financial Summary</h2>
+                </div>
+            </div>
+
+
+            <div class="ig-financial-grid">
+
+                <div class="ig-financial-field">
+
+                    <label for="subtotal">Subtotal (₹)</label>
+
+                    <input
+                        id="subtotal"
+                        name="subtotal"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="{{ invoice.subtotal if invoice.subtotal is not none else '' }}"
+                        placeholder="0.00"
+                    >
+
+                </div>
+
+
+                <div class="ig-financial-field">
+
+                    <label for="tax">Tax / GST (₹)</label>
+
+                    <input
+                        id="tax"
+                        name="tax"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="{{ invoice.tax if invoice.tax is not none else '' }}"
+                        placeholder="0.00"
+                    >
+
+                </div>
+
+
+                <div class="ig-financial-field ig-total-field">
+
+                    <label for="total">Invoice Total (₹)</label>
+
+                    <input
+                        id="total"
+                        name="total"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="{{ invoice.total if invoice.total is not none else '' }}"
+                        placeholder="0.00"
+                    >
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACTIONS -->
+
+        <div class="ig-form-actions">
+
+            <a href="{{ url_for('home') }}" class="ig-cancel-button">
+                Cancel
+            </a>
+
+            <button type="submit" class="ig-save-button">
+                Save Reviewed Details →
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <!-- LINE ITEMS -->
+
+    <section class="ig-panel">
+
+        <div class="ig-panel-heading">
+            <div>
+                <span class="ig-section-label">
+                    04 — EXTRACTED LINE ITEMS
+                </span>
+
+                <h2>Invoice Items</h2>
+            </div>
+        </div>
+
+
+        {% if invoice.line_items %}
+
+            <div class="ig-table-wrapper">
+
+                <table class="ig-line-table">
+
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>HSN / SAC</th>
+                            <th>Qty</th>
+                            <th>Gross</th>
+                            <th>Discount</th>
+                            <th>Taxable</th>
+                            <th>Tax</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in invoice.line_items %}
+
+                            <tr>
+
+                                <td>
+                                    {{ item.get('description') or '—' }}
+                                </td>
+
+                                <td>
+                                    {{ item.get('hsn') or '—' }}
+                                </td>
+
+                                <td>
+                                    {{ item.get('quantity', '—') }}
+                                </td>
+
+                                <td>
+                                    {{ item.get('gross_amount', '—') }}
+                                </td>
+
+                                <td>
+                                    {{ item.get('discount', '—') }}
+                                </td>
+
+                                <td>
+                                    {{ item.get('taxable_value', '—') }}
+                                </td>
+
+                                <td>
+
+                                    {% if item.get('igst') is not none %}
+                                        IGST: {{ item.get('igst') }}
+                                    {% endif %}
+
+                                    {% if item.get('cgst') is not none %}
+                                        CGST: {{ item.get('cgst') }}
+                                    {% endif %}
+
+                                    {% if item.get('sgst') is not none %}
+                                        SGST: {{ item.get('sgst') }}
+                                    {% endif %}
+
+                                    {% if item.get('cess') is not none %}
+                                        CESS: {{ item.get('cess') }}
+                                    {% endif %}
+
+                                    {% if
+                                        item.get('igst') is none
+                                        and item.get('cgst') is none
+                                        and item.get('sgst') is none
+                                        and item.get('cess') is none
+                                    %}
+                                        —
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ item.get('total', '—') }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="ig-empty-message">
+                No line items were extracted from this invoice.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <footer class="ig-review-footer">
+        InvoiceGuard AI <span>•</span> Secure. Accurate. Reliable.
+    </footer>
+
+</main>
+
+</body>
+</html>
