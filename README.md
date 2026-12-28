@@ -1,31 +1,59 @@
+
+
 # 🛡️ InvoiceGuard-AI
 
 An intelligent, web-based **Invoice Processing and Validation System** built using **Python, Flask, SQLite, PyMuPDF, Tesseract OCR, HTML5, CSS3, and JavaScript**.
 
 InvoiceGuard-AI is designed to simplify invoice processing by extracting important information from uploaded invoice documents, identifying potential duplicate invoices, detecting multiple invoices within a document, and validating extracted invoice data.
 
-The application supports PDF and image-based invoice uploads and provides a human review interface where users can inspect extracted information before proceeding.
+The application supports PDF and image-based invoice uploads and provides a human review interface where users can inspect extracted information. It also includes invoice history management, allowing users to delete individual invoice records or clear the complete invoice history.
 
 ## ✨ Features
 
-- 📄 Upload invoices in PDF, PNG, JPG, and JPEG formats
-- 📦 Support for multiple invoice pages
-- 🔍 Automatic invoice data extraction
-- 🖼️ OCR-based text extraction using Tesseract
-- 🧾 Extract vendor and invoice information
-- 📅 Extract invoice date and due date
-- 👤 Extract billing information
-- 💰 Extract subtotal, tax, and total amount
-- 📋 Extract invoice line items
-- 🔄 Detect multiple invoices within a document
-- ⚠️ Identify potential duplicate invoices
-- ✅ Validate extracted invoice information
-- 🚨 Detect missing or inconsistent invoice data
-- 👀 Human review interface for extracted information
-- 📑 Display extracted invoice details
-- 📏 Maximum upload file size of 10 MB
-- 🗄️ SQLite database integration
-- 🎨 Clean and responsive user interface
+### 📄 Invoice Upload and Processing
+- Upload invoices in PDF, PNG, JPG, and JPEG formats.
+- Support for multiple-page PDF documents.
+- Maximum upload file size of 10 MB.
+- Automatic invoice data extraction.
+- OCR-based text extraction using Tesseract.
+- Page-wise document processing.
+
+### 🔍 Invoice Data Extraction
+- Extract vendor name and invoice number.
+- Extract invoice date and due date.
+- Extract billing name and billing address.
+- Extract subtotal, tax, and total amount.
+- Extract invoice line items.
+- Retrieve extracted document text.
+
+### ⚠️ Invoice Detection and Validation
+- Detect potential duplicate invoices.
+- Identify multiple invoices within a single document.
+- Check for missing invoice information.
+- Validate invoice amount consistency.
+- Identify subtotal, tax, and total mismatches.
+- Report validation issues for human review.
+
+### 👀 Human Review
+- Review extracted invoice information.
+- Display invoice details and line items.
+- Inspect validation results.
+- Review potential duplicate and multiple-invoice detection results.
+
+### 🗄️ Invoice History Management
+- Store invoice records using SQLite.
+- Display previously uploaded invoice records.
+- Open individual invoice records for review.
+- Delete individual invoice records.
+- Clear all invoice history using the Clear All option.
+- Display confirmation prompts before deleting records.
+- Remove associated uploaded files when they are no longer referenced by other invoice records.
+
+### 🎨 User Interface
+- Clean and responsive web interface.
+- Interactive file upload functionality.
+- Confirmation dialogs for destructive actions.
+- Organized invoice history and review pages.
 
 ## 🛠️ Technologies
 
@@ -81,7 +109,7 @@ InvoiceGuard-AI/
 
 The application allows users to upload invoice documents in supported formats.
 
-The invoice extraction service processes the uploaded document and attempts to retrieve important information.
+The invoice extraction service processes uploaded documents and attempts to retrieve important information.
 
 Extracted information includes:
 
@@ -117,11 +145,11 @@ The validation service checks extracted invoice information and identifies poten
 
 Validation includes:
 
-- Checking for missing invoice numbers
-- Checking required invoice information
-- Validating invoice amount consistency
-- Identifying subtotal, tax, and total mismatches
-- Reporting validation issues for review
+- Checking for missing invoice numbers.
+- Checking required invoice information.
+- Validating invoice amount consistency.
+- Identifying subtotal, tax, and total mismatches.
+- Reporting validation issues for review.
 
 The validation process helps identify incomplete or inconsistent invoice information before further processing.
 
@@ -139,13 +167,31 @@ The application uses **SQLite** to store invoice-related information.
 
 Database functionality includes:
 
-- Invoice record storage
-- Extracted invoice information
-- Billing information
-- Invoice amount details
-- Invoice review data
+- Invoice record storage.
+- Extracted invoice information.
+- Billing information.
+- Invoice amount details.
+- Invoice review data.
+- Individual invoice record deletion.
+- Complete invoice history deletion.
 
 The database is initialized by the application when required.
+
+## 🧹 Invoice History Management
+
+InvoiceGuard-AI provides options to manage stored invoice records.
+
+**Delete Individual Invoice**
+
+Users can delete a specific invoice from the Invoice History section. A confirmation prompt is displayed before the deletion is processed.
+
+**Clear All Invoice History**
+
+Users can use the Clear All option to remove all stored invoice records. A confirmation prompt is displayed before proceeding.
+
+The application also attempts to remove associated uploaded documents when they are no longer referenced by other invoice records.
+
+**Note:** These actions permanently delete the selected records and cannot be undone through the application.
 
 ## 🚀 How to Run the Project
 
@@ -167,27 +213,15 @@ cd InvoiceGuard-AI
 python -m venv venv
 ```
 
-### 4. Activate the Virtual Environment
+### 4. Install Dependencies
 
 **Windows PowerShell:**
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-If PowerShell blocks script execution, you can run the Python executable directly using:
 
 ```powershell
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 5. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 6. Install Tesseract OCR
+### 5. Install Tesseract OCR
 
 Install Tesseract OCR on your system.
 
@@ -197,19 +231,13 @@ https://github.com/tesseract-ocr/tesseract
 
 Make sure the Tesseract executable path is correctly configured in the project configuration.
 
-### 7. Run the Application
-
-```bash
-python app.py
-```
-
-If you are using the direct Python executable:
+### 6. Run the Application
 
 ```powershell
 .\venv\Scripts\python.exe app.py
 ```
 
-### 8. Open in Browser
+### 7. Open in Browser
 
 Visit:
 
@@ -223,15 +251,15 @@ The project includes unit tests for invoice validation.
 
 Run the tests using:
 
-```bash
-python -m unittest discover -s tests -v
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 The tests cover validation scenarios such as:
 
-- Missing invoice number
-- Invoice total mismatch
-- Invoice validation checks
+- Missing invoice number.
+- Invoice total mismatch.
+- Invoice validation checks.
 
 ## 🔐 File Upload and Processing
 
@@ -246,45 +274,48 @@ The application supports the following file formats:
 
 **Maximum upload size:** 10 MB
 
-Uploaded documents are processed locally by the application. This project is intended as a local demonstration and development application, not a production-ready invoice processing service.
+Uploaded documents are processed locally by the application.
+
+This project is intended as a local demonstration and development application, not a production-ready invoice processing service.
 
 ## 🎯 Project Objective
 
 The objective of InvoiceGuard-AI is to develop a practical invoice processing and validation system that helps simplify invoice data extraction, identify potential duplicate submissions, detect multiple invoices, and highlight inconsistencies in extracted information.
 
-The project demonstrates the practical implementation of document processing, OCR integration, backend development, database operations, data validation, and human-in-the-loop review.
+The project demonstrates the practical implementation of document processing, OCR integration, backend development, database operations, data validation, file management, and human-in-the-loop review.
 
 ## 📚 Learning Outcomes
 
-- Python backend development
-- Flask application development
-- PDF document processing
-- Optical Character Recognition (OCR)
-- Tesseract OCR integration
-- Image processing using Pillow
-- Invoice data extraction
-- Text processing and regular expressions
-- SQLite database operations
-- Data validation techniques
-- Duplicate detection
-- Multiple invoice detection
-- File upload handling
-- Unit testing
-- HTML and CSS frontend development
-- JavaScript frontend interactions
-- Git and GitHub version control
+- Python backend development.
+- Flask application development.
+- PDF document processing.
+- Optical Character Recognition (OCR).
+- Tesseract OCR integration.
+- Image processing using Pillow.
+- Invoice data extraction.
+- Text processing and regular expressions.
+- SQLite database operations.
+- Data validation techniques.
+- Duplicate detection.
+- Multiple invoice detection.
+- File upload and deletion handling.
+- Database record management.
+- Unit testing.
+- HTML and CSS frontend development.
+- JavaScript frontend interactions.
+- Git and GitHub version control.
 
 ## 🔮 Future Improvements
 
-- 🤖 AI-powered invoice data extraction
-- 📊 Advanced invoice analytics dashboard
-- 📧 Email notifications for invoice review
-- 📁 Export extracted invoice data to Excel and CSV
-- 🔍 Advanced duplicate detection techniques
-- 🧠 Improved OCR accuracy for complex invoice layouts
-- 🔗 Integration with accounting and ERP systems
-- 🔐 Enhanced authentication and user management
-- ☁️ Cloud-based invoice processing
+- 🤖 AI-powered invoice data extraction.
+- 📊 Advanced invoice analytics dashboard.
+- 📧 Email notifications for invoice review.
+- 📁 Export extracted invoice data to Excel and CSV.
+- 🔍 Advanced duplicate detection techniques.
+- 🧠 Improved OCR accuracy for complex invoice layouts.
+- 🔗 Integration with accounting and ERP systems.
+- 🔐 Enhanced authentication and user management.
+- ☁️ Cloud-based invoice processing.
 
 ## 📄 License
 
@@ -297,7 +328,7 @@ See the [LICENSE](LICENSE) file for details.
 **Aakash Nath**
 
 **B.Tech in Information Technology**  
-**Government College of Engineering and Leather Technology, Kolkata**
+Government College of Engineering and Leather Technology, Kolkata
 
 **GitHub:** [github.com/aakashnath](https://github.com/aakashnath)
 
@@ -310,3 +341,4 @@ If you find this project useful, consider giving it a ⭐ on GitHub.
 ---
 
 **Built with ❤️ using Python, Flask, SQLite, PyMuPDF, Tesseract OCR, HTML, CSS & JavaScript.**
+
