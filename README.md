@@ -193,6 +193,16 @@ The application also attempts to remove associated uploaded documents when they 
 
 **Note:** These actions permanently delete the selected records and cannot be undone through the application.
 
+## 🖥️ Application Screenshots
+
+### 1. Homepage – Invoice Upload and History
+
+![InvoiceGuard-AI Homepage](screenshots/homepage.png)
+
+### 2. Invoice Review – Extracted Information and Validation
+
+![InvoiceGuard-AI Invoice Review](screenshots/invoice-review.png)
+
 ## 🚀 How to Run the Project
 
 ### 1. Clone the Repository
