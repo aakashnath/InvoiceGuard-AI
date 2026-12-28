@@ -7,6 +7,7 @@ from config import DATABASE_PATH
 
 @contextmanager
 def get_connection():
+
     database_dir = os.path.dirname(DATABASE_PATH)
 
     if database_dir:
@@ -18,9 +19,11 @@ def get_connection():
     try:
         yield conn
         conn.commit()
+
     except Exception:
         conn.rollback()
         raise
+
     finally:
         conn.close()
 
@@ -30,6 +33,7 @@ def get_connection():
 # --------------------------------------------------
 
 def init_db():
+
     with get_connection() as conn:
 
         conn.execute("""
@@ -53,9 +57,6 @@ def init_db():
             )
         """)
 
-        # Safely add missing columns to an existing database.
-        # Existing invoice records are preserved.
-
         existing_columns = {
             row["name"]
             for row in conn.execute(
@@ -78,7 +79,8 @@ def init_db():
             if column not in existing_columns:
 
                 conn.execute(
-                    f"ALTER TABLE invoices ADD COLUMN {column} {column_type}"
+                    f"ALTER TABLE invoices ADD COLUMN "
+                    f"{column} {column_type}"
                 )
 
         conn.execute("""
@@ -152,7 +154,6 @@ def find_duplicate(vendor, invoice_number, exclude_id=None):
     params = [vendor, invoice_number]
 
     if exclude_id is not None:
-
         query += " AND id != ?"
         params.append(exclude_id)
 
@@ -231,3 +232,72 @@ def update_invoice(invoice_id, data):
         ))
 
         return cursor.rowcount
+
+
+# --------------------------------------------------
+# DELETE SINGLE INVOICE
+# --------------------------------------------------
+
+def delete_invoice(invoice_id):
+
+    with get_connection() as conn:
+
+        invoice = conn.execute("""
+            SELECT filename
+            FROM invoices
+            WHERE id = ?
+        """, (invoice_id,)).fetchone()
+
+        if invoice is None:
+            return None
+
+        filename = invoice["filename"]
+
+        conn.execute("""
+            DELETE FROM invoices
+            WHERE id = ?
+        """, (invoice_id,))
+
+        return filename
+
+
+# --------------------------------------------------
+# CHECK WHETHER FILE IS STILL IN USE
+# --------------------------------------------------
+
+def filename_in_use(filename):
+
+    with get_connection() as conn:
+
+        result = conn.execute("""
+            SELECT 1
+            FROM invoices
+            WHERE filename = ?
+            LIMIT 1
+        """, (filename,)).fetchone()
+
+        return result is not None
+
+
+# --------------------------------------------------
+# CLEAR ALL INVOICE HISTORY
+# --------------------------------------------------
+
+def clear_all_invoices():
+
+    with get_connection() as conn:
+
+        rows = conn.execute("""
+            SELECT DISTINCT filename
+            FROM invoices
+            WHERE filename IS NOT NULL
+        """).fetchall()
+
+        filenames = [
+            row["filename"]
+            for row in rows
+        ]
+
+        conn.execute("DELETE FROM invoices")
+
+        return filenames

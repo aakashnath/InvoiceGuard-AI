@@ -113,6 +113,57 @@ def serialize_invoice(invoice):
 
 
 # --------------------------------------------------
+# UPLOADED FILE CLEANUP
+# --------------------------------------------------
+
+def remove_uploaded_file(filename):
+
+    if not filename:
+        return False
+
+    safe_name = os.path.basename(filename)
+
+    if safe_name != filename:
+        app.logger.warning(
+            "Unsafe uploaded filename rejected: %s",
+            filename
+        )
+        return False
+
+    upload_folder = os.path.realpath(
+        app.config["UPLOAD_FOLDER"]
+    )
+
+    file_path = os.path.realpath(
+        os.path.join(upload_folder, safe_name)
+    )
+
+    # Prevent deleting files outside the upload directory.
+    if os.path.commonpath(
+        [upload_folder, file_path]
+    ) != upload_folder:
+        app.logger.warning(
+            "File outside upload directory rejected: %s",
+            filename
+        )
+        return False
+
+    if os.path.isfile(file_path):
+
+        try:
+            os.remove(file_path)
+            return True
+
+        except OSError:
+            app.logger.exception(
+                "Could not remove uploaded file: %s",
+                filename
+            )
+
+    return False
+
+
+# --------------------------------------------------
 # HOME
 # --------------------------------------------------
 
@@ -240,6 +291,78 @@ def upload_invoice():
         )
 
         return redirect(url_for("home"))
+
+
+# --------------------------------------------------
+# DELETE SINGLE INVOICE
+# --------------------------------------------------
+
+@app.route("/delete/<int:invoice_id>", methods=["POST"])
+def delete_invoice(invoice_id):
+
+    try:
+
+        # Database function returns the deleted invoice's filename.
+        filename = db.delete_invoice(invoice_id)
+
+        if filename is None:
+            flash("Invoice record not found.")
+            return redirect(url_for("home"))
+
+        # A single uploaded document can contain multiple invoices.
+        # Keep the file if another invoice record still uses it.
+        if not db.filename_in_use(filename):
+            remove_uploaded_file(filename)
+
+        flash(
+            f"Invoice record #{invoice_id} deleted successfully."
+        )
+
+    except Exception:
+
+        app.logger.exception(
+            "Could not delete invoice record #%s",
+            invoice_id
+        )
+
+        flash("Could not delete the invoice. Please try again.")
+
+    return redirect(url_for("home"))
+
+
+# --------------------------------------------------
+# CLEAR ALL INVOICE HISTORY
+# --------------------------------------------------
+
+@app.route("/clear-history", methods=["POST"])
+def clear_invoice_history():
+
+    try:
+
+        # Returns unique filenames before deleting all records.
+        filenames = db.clear_all_invoices()
+
+        # Database records are now deleted.
+        # Remove each associated uploaded file once.
+        for filename in filenames:
+            remove_uploaded_file(filename)
+
+        if filenames:
+            flash("All invoice history has been cleared.")
+        else:
+            flash("There is no invoice history to clear.")
+
+    except Exception:
+
+        app.logger.exception(
+            "Could not clear invoice history"
+        )
+
+        flash(
+            "Could not clear invoice history. Please try again."
+        )
+
+    return redirect(url_for("home"))
 
 
 # --------------------------------------------------

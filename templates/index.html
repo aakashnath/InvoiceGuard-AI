@@ -1,43 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#102D50">
+
     <title>InvoiceGuard AI | Invoice Management</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* -----------------------------------
+           HISTORY MANAGEMENT ACTIONS
+        ----------------------------------- */
+
+        .ig-history-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .ig-clear-button {
+            background: #fff;
+            color: #dc2626;
+            border: 1px solid #dc2626;
+            padding: 10px 17px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .ig-clear-button:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .ig-action-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ig-review-link {
+            text-decoration: none;
+        }
+
+        .ig-delete-button {
+            background: #fff;
+            color: #dc2626;
+            border: 1px solid #dc2626;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .ig-delete-button:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .ig-delete-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .ig-history-table td:last-child {
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            .ig-history-toolbar {
+                justify-content: flex-start;
+            }
+
+            .ig-action-group {
+                gap: 7px;
+            }
+
+            .ig-delete-button {
+                padding: 7px 9px;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
 
 <header class="topbar">
+
     <a href="/" class="brand">
+
         <span class="brand-mark">
-            <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+
+            <svg viewBox="0 0 40 40"
+                 fill="none"
+                 aria-hidden="true">
+
                 <path d="M20 3L34 8V19C34 27.5 28.2 33.5 20 37C11.8 33.5 6 27.5 6 19V8L20 3Z"
-                      stroke="currentColor" stroke-width="2.4"/>
+                      stroke="currentColor"
+                      stroke-width="2.4"/>
+
                 <path d="M13 14H27M13 20H27M13 26H22"
-                      stroke="currentColor" stroke-width="2.2"
+                      stroke="currentColor"
+                      stroke-width="2.2"
                       stroke-linecap="round"/>
+
             </svg>
+
         </span>
 
         <span>InvoiceGuard <strong>AI</strong></span>
+
     </a>
 
     <nav class="navigation">
+
         <a href="/" class="nav-link active">Home</a>
         <a href="#upload" class="nav-link">Upload</a>
         <a href="#reports" class="nav-link">Reports</a>
         <a href="#about" class="nav-link">About</a>
+
     </nav>
+
 </header>
+
 
 <main>
 
+    <!-- HERO SECTION -->
+
     <section class="hero">
+
         <div class="hero-content">
+
             <div class="eyebrow">
                 <span class="eyebrow-line"></span>
                 SMART INVOICE MANAGEMENT
@@ -52,67 +156,116 @@
                 Simplify invoice processing with a clear and reliable
                 verification workflow.
             </p>
+
         </div>
 
+
         <div class="invoice-preview" aria-label="Invoice preview">
+
             <div class="preview-top">
+
                 <span class="preview-label">INVOICE</span>
                 <span class="preview-symbol">IG</span>
+
             </div>
 
             <div class="preview-divider"></div>
+
             <div class="preview-line long"></div>
             <div class="preview-line medium"></div>
+
             <div class="preview-gap"></div>
+
             <div class="preview-line long"></div>
             <div class="preview-line short"></div>
             <div class="preview-line medium"></div>
+
             <div class="preview-divider lower"></div>
 
             <div class="preview-total">
+
                 <span>TOTAL</span>
                 <span>— — —</span>
+
             </div>
+
         </div>
+
     </section>
+
+
+    <!-- UPLOAD SECTION -->
 
     <section class="upload-section" id="upload">
 
         <div class="section-heading">
+
             <span class="section-kicker">INVOICE WORKSPACE</span>
+
             <h2>Upload Supplier Invoice</h2>
-            <p>Select a PDF, PNG or JPG invoice to begin processing.</p>
+
+            <p>
+                Select a PDF, PNG or JPG invoice to begin processing.
+            </p>
+
         </div>
 
+
         {% with messages = get_flashed_messages() %}
+
             {% if messages %}
+
                 <div class="flash-container">
+
                     {% for message in messages %}
+
                         <div class="flash-message">
+
                             <span class="flash-check">✓</span>
                             <span>{{ message }}</span>
+
                         </div>
+
                     {% endfor %}
+
                 </div>
+
             {% endif %}
+
         {% endwith %}
+
 
         <div class="upload-card">
 
             <div class="upload-icon">
-                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+
+                <svg viewBox="0 0 48 48"
+                     fill="none"
+                     aria-hidden="true">
+
                     <path d="M13 5H28L37 14V40H13V5Z"
-                          stroke="currentColor" stroke-width="2"/>
+                          stroke="currentColor"
+                          stroke-width="2"/>
+
                     <path d="M28 5V14H37"
-                          stroke="currentColor" stroke-width="2"/>
+                          stroke="currentColor"
+                          stroke-width="2"/>
+
                     <path d="M19 22H31M19 28H31"
-                          stroke="currentColor" stroke-width="2"
+                          stroke="currentColor"
+                          stroke-width="2"
                           stroke-linecap="round"/>
+
                     <path d="M24 36V28M20.5 31.5L24 28L27.5 31.5"
-                          stroke="#2563EB" stroke-width="2"
-                          stroke-linecap="round" stroke-linejoin="round"/>
+                          stroke="#2563EB"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
                 </svg>
+
             </div>
+
 
             <h3>Select Your Invoice</h3>
 
@@ -120,18 +273,22 @@
                 Choose a PDF, PNG or JPG invoice from your device.
             </p>
 
+
             <form action="{{ url_for('upload_invoice') }}"
                   method="POST"
                   enctype="multipart/form-data"
                   id="invoice-form">
 
                 <label class="file-label" for="invoice-file">
+
                     <span class="file-label-text" id="file-name">
                         Choose File
                     </span>
 
                     <span class="file-browse">Browse</span>
+
                 </label>
+
 
                 <input
                     type="file"
@@ -141,36 +298,84 @@
                     required
                 >
 
+
                 <button type="submit" class="upload-button">
+
                     Upload Invoice
                     <span aria-hidden="true">→</span>
+
                 </button>
 
             </form>
 
+
             <div class="upload-note">
+
                 <span>Supported formats: PDF, PNG, JPG</span>
                 <span class="note-separator">|</span>
                 <span>Maximum file size: 10 MB</span>
+
             </div>
 
         </div>
+
     </section>
+
+
+    <!-- INVOICE HISTORY -->
 
     <section class="ig-history-section" id="reports">
 
         <div class="section-heading">
+
             <span class="section-kicker">RECORD MANAGEMENT</span>
+
             <h2>Invoice History</h2>
-            <p>View previously uploaded and processed invoices.</p>
+
+            <p>
+                View previously uploaded and processed invoices.
+            </p>
+
         </div>
 
+
         {% if invoices %}
+
+
+            <!-- CLEAR ALL BUTTON -->
+
+            <div class="ig-history-toolbar">
+
+                <form
+                    action="{{ url_for('clear_invoice_history') }}"
+                    method="POST"
+                    id="clear-history-form"
+                >
+
+                    <button
+                        type="submit"
+                        class="ig-clear-button"
+                    >
+
+                        Clear All History
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
             <div class="ig-history-card">
+
                 <div class="ig-table-wrapper">
+
                     <table class="ig-history-table">
+
                         <thead>
+
                             <tr>
+
                                 <th>Invoice ID</th>
                                 <th>Vendor</th>
                                 <th>Invoice Number</th>
@@ -178,60 +383,129 @@
                                 <th>Total</th>
                                 <th>Status</th>
                                 <th>Action</th>
+
                             </tr>
+
                         </thead>
 
+
                         <tbody>
+
                             {% for invoice in invoices %}
+
                                 <tr>
+
                                     <td>#{{ invoice.id }}</td>
 
-                                    <td>{{ invoice.vendor or 'Not identified' }}</td>
-
-                                    <td>{{ invoice.invoice_number or 'Not identified' }}</td>
-
-                                    <td>{{ invoice.invoice_date or '—' }}</td>
-
                                     <td>
-                                        {% if invoice.total is not none %}
-                                            ₹{{ "%.2f"|format(invoice.total) }}
-                                        {% else %}
-                                            —
-                                        {% endif %}
+                                        {{ invoice.vendor or 'Not identified' }}
                                     </td>
 
                                     <td>
+                                        {{ invoice.invoice_number or 'Not identified' }}
+                                    </td>
+
+                                    <td>
+                                        {{ invoice.invoice_date or '—' }}
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if invoice.total is not none %}
+
+                                            ₹{{ "%.2f"|format(invoice.total) }}
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
                                         <span class="ig-history-status">
                                             {{ invoice.status or 'REVIEW REQUIRED' }}
                                         </span>
+
                                     </td>
 
+
+                                    <!-- REVIEW AND DELETE -->
+
                                     <td>
-                                        <a
-                                            class="ig-review-link"
-                                            href="{{ url_for('review_invoice', invoice_id=invoice.id) }}"
-                                        >
-                                            Review
-                                        </a>
+
+                                        <div class="ig-action-group">
+
+                                            <a
+                                                class="ig-review-link"
+                                                href="{{ url_for('review_invoice', invoice_id=invoice.id) }}"
+                                            >
+                                                Review
+                                            </a>
+
+
+                                            <form
+                                                action="{{ url_for('delete_invoice', invoice_id=invoice.id) }}"
+                                                method="POST"
+                                                class="ig-delete-form"
+                                                onsubmit="return confirmDelete({{ invoice.id }});"
+                                            >
+
+                                                <button
+                                                    type="submit"
+                                                    class="ig-delete-button"
+                                                >
+                                                    Delete
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
                                     </td>
+
                                 </tr>
+
                             {% endfor %}
+
                         </tbody>
+
                     </table>
+
                 </div>
+
             </div>
+
+
         {% else %}
+
             <div class="ig-no-history">
+
                 <h3>No invoices uploaded yet</h3>
-                <p>Your processed invoices will appear here.</p>
+
+                <p>
+                    Your processed invoices will appear here.
+                </p>
+
             </div>
+
         {% endif %}
 
     </section>
 
+
+    <!-- ABOUT SECTION -->
+
     <section class="about-section" id="about">
+
         <div class="about-inner">
+
             <span class="section-kicker">ABOUT THE SYSTEM</span>
+
             <h2>Secure. Accurate. Reliable.</h2>
 
             <p>
@@ -239,56 +513,163 @@
                 through document upload, data extraction and validation
                 checks, with human review for important decisions.
             </p>
+
         </div>
+
     </section>
 
 </main>
 
+
+<!-- FOOTER -->
+
 <footer class="footer">
-    <div class="footer-brand">InvoiceGuard <strong>AI</strong></div>
+
+    <div class="footer-brand">
+        InvoiceGuard <strong>AI</strong>
+    </div>
+
     <p>Invoice Processing and Validation System</p>
+
     <span>Secure. Accurate. Reliable.</span>
+
 </footer>
 
+
+<!-- JAVASCRIPT -->
+
 <script>
+
     const fileInput = document.getElementById("invoice-file");
+
     const fileName = document.getElementById("file-name");
+
     const invoiceForm = document.getElementById("invoice-form");
 
+
+    // -----------------------------------
+    // FILE SELECTION
+    // -----------------------------------
+
     fileInput.addEventListener("change", function () {
+
         if (this.files.length > 0) {
+
             fileName.textContent = this.files[0].name;
+
             fileName.classList.add("selected");
+
         } else {
+
             fileName.textContent = "Choose File";
+
             fileName.classList.remove("selected");
+
         }
+
     });
 
+
+    // -----------------------------------
+    // UPLOAD VALIDATION
+    // -----------------------------------
+
     invoiceForm.addEventListener("submit", function (event) {
+
         const file = fileInput.files[0];
 
         if (!file) {
+
             event.preventDefault();
+
             alert("Please select an invoice file.");
+
             return;
+
         }
 
-        const allowedExtensions = ["pdf", "png", "jpg", "jpeg"];
-        const extension = file.name.split(".").pop().toLowerCase();
+
+        const allowedExtensions = [
+            "pdf",
+            "png",
+            "jpg",
+            "jpeg"
+        ];
+
+        const extension = file.name
+            .split(".")
+            .pop()
+            .toLowerCase();
+
 
         if (!allowedExtensions.includes(extension)) {
+
             event.preventDefault();
+
             alert("Please select a PDF, PNG or JPG file.");
+
             return;
+
         }
+
 
         if (file.size > 10 * 1024 * 1024) {
+
             event.preventDefault();
+
             alert("File size must not exceed 10 MB.");
+
         }
+
     });
+
+
+    // -----------------------------------
+    // SINGLE INVOICE DELETE CONFIRMATION
+    // -----------------------------------
+
+    function confirmDelete(invoiceId) {
+
+        return confirm(
+            "Are you sure you want to delete invoice record #" +
+            invoiceId +
+            "?\n\nThis action cannot be undone."
+        );
+
+    }
+
+
+    // -----------------------------------
+    // CLEAR ALL CONFIRMATION
+    // -----------------------------------
+
+    const clearHistoryForm = document.getElementById(
+        "clear-history-form"
+    );
+
+    if (clearHistoryForm) {
+
+        clearHistoryForm.addEventListener("submit", function (event) {
+
+            const confirmed = confirm(
+                "Are you sure you want to clear ALL invoice history?\n\n" +
+                "All invoice records and their uploaded files will be deleted.\n\n" +
+                "This action cannot be undone."
+            );
+
+            if (!confirmed) {
+
+                event.preventDefault();
+
+            }
+
+        });
+
+    }
+
 </script>
 
+
 </body>
+
 </html>
